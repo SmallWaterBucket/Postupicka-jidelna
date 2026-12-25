@@ -321,6 +321,8 @@ def get_rating(food_id):
     cursor = db.cursor()
 
     cursor.execute(f"SELECT average FROM Main WHERE id = %s;", (food_id,))
+    if not cursor.fetchone():
+        return float(-1)
     rating = float(cursor.fetchone())
     return rating
 
@@ -1087,11 +1089,9 @@ def construct_data_for_main_page_logged_in(username, password, days):
                     user_rating = float(user_rating[0])
             rating = get_rating(food_id)
             if rating:
-                rating = rating[0]
-                if rating == '-1':
+                if rating == float(-1):
                     rating = ""
-                else:
-                    rating = float(rating)
+    
             foods.append((food, food_id, get_image_id(food_id), disabled, my_id, rating, user_rating)) #food,food_id,image,disabled, my_id, rating, user_rating
             my_id+=1
         data.append((date,date_str,foods, chosen_food))
