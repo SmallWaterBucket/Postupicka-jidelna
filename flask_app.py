@@ -664,7 +664,7 @@ def order():
     password = cipher.decrypt(session.get("password")).decode()
     food = data.get("food")
     day = data.get("day")
-    date = datetime.datetime.strptime(day, "%d.%m.%Y").strftime("%Y-%m-%d")
+    date = datetime.strptime(day, "%d.%m.%Y").strftime("%Y-%m-%d")
 
     ret = decide_order(username, password, date, food).strip()
     #print(ret)
@@ -988,7 +988,7 @@ def decide_order(username, password, date, food): # date format: %d.%m.%Y
             case 0: #iCanteen
                 ret = iCanteen_order_food(username, password, date, food)
             case 1: #Strava.cz
-                #datetime_date = datetime.datetime.strptime(date,"%d.%m.%Y")
+                #datetime_date = datetime.strptime(date,"%d.%m.%Y")
                 #date = datetime_date.strftime("%Y-%m-%d") # strava-cz-python requires this format
                 ret = Strava_order_food(username, password, date, food)
             case _:
@@ -1001,7 +1001,7 @@ def construct_data_for_main_page(days):
     if days == [] or days == -1:
         return days
     for date, food_list in days:
-        datetime_date = datetime.datetime.strptime(date,"%d.%m.%Y")
+        datetime_date = datetime.strptime(date,"%d.%m.%Y")
         date_str = f"{date_to_czech_day_of_the_week(datetime_date)} {date}"
         foods = []
         for food in food_list:
@@ -1036,10 +1036,10 @@ def construct_data_for_main_page_logged_in(username, password, days):
     data = [] 
     chosen_food_dates = []
 
-    today = datetime.datetime.now().date()
+    today = datetime.now().date()
     #days = iCanteen_scrape()
     for day,food_list in days:
-        date = datetime.datetime.strptime(day, "%d.%m.%Y")
+        date = datetime.strptime(day, "%d.%m.%Y")
         date = date.strftime("%Y-%m-%d")
         chosen_food_dates.append(date)
     #return str(chosen_food_dates)
@@ -1051,11 +1051,11 @@ def construct_data_for_main_page_logged_in(username, password, days):
     
     day_index = 0
     for day,food_list in days:
-        datetime_day = datetime.datetime.strptime(day,"%d.%m.%Y").date()
+        datetime_day = datetime.strptime(day,"%d.%m.%Y").date()
 
         disabled = (datetime_day - today).days < 2
 
-        #chosen_food_date = datetime.datetime.strftime(date, "%Y-%m-%d")
+        #chosen_food_date = datetime.strftime(date, "%Y-%m-%d")
 
         date_str = f"{date_to_czech_day_of_the_week(datetime_day)} {day}"
 
@@ -1186,7 +1186,7 @@ def iCanteen_scrape(): #day,day_str,foods,chosen_food
     data = [] # foods from Hlavni canteen, not modrany
 
 
-    #date = datetime.datetime(date.year, date.month, date.day + 2)
+    #date = datetime(date.year, date.month, date.day + 2)
 
     for day in days:
         date = day.find_all("div", class_ = "jidelnicekTop semibold")[0].text.strip().split("\xa0")[-1]
