@@ -322,7 +322,7 @@ def get_rating(food_id):
 
     cursor.execute(f"SELECT average FROM Main WHERE id = %s;", (food_id,))
     rating = float(cursor.fetchone())
-
+    return rating
 
 def round_rating(rating):
     if round(rating) == rating:

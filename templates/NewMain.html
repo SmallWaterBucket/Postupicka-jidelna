@@ -156,7 +156,7 @@
         {% if supported %}
             <h2 style="color:lime">Přihlašování je znovu funkční</h2>
         {% endif %}
-        <form action="/" method="post">
+        <form action="/canteen/{{ canteen_id }}" method="post">
             <label for="food_name">Hledat jídlo:</label>
             <div class="search-div">
                 <input class="search" type="text" id="food_name" name="food_name" placeholder="jídlo">
