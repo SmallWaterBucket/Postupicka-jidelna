@@ -1,90 +1,108 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Přihlášení</title>
-  <link rel="icon" href="/favicon.ico">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/static/styles/navbar.css?v=27">
-  <style>
-    .day{
-        display:flex;
-        flex-direction: column;
-        flex-grow: 1;
-        flex-shrink: 1;
-        flex-wrap: wrap;
-        align-items: center;
-        width: 100%;
-    }
-
-    @font-face {
-        font-family: 'Aurach';
-        src: url("/static/fonts/AurachHeavy-Regular.ttf") format('truetype');
-    }
-
-
-    @font-face {
-        font-family: 'Book-Antiqua';
-        src: url("/static/fonts/Book-Antiqua.ttf") format('truetype');
-    }
-    
-    .navbar{
-        z-index:1;
-    }
-
-    .not_navbar {
-
-        color: rgb(50,61,127);
-
-        display:flex;
-        flex-grow:1;
-        align-items: center;
-        flex-direction: column;
-    }
-    .image{
-        display:flex;
-        flex-shrink: 1;
-        flex-grow: 1;
-    }
-
-    input {
-        border-radius: 15px;
-        padding: 10px;
-        border: 2px solid #ccc;
-        width: 250px;
-    }
-    button:hover {
-        background-color: rgb(50,61,127);
-        color: white;
-    }
-    button{
-        border-radius: 12px;
-    }
-
-    h1 {
-        font-family: 'Aurach', sans-serif;
-        text-decoration-line: underline;
-    }
-    p {
-        font-family: 'Book-Antiqua.ttf';
-    }
-
-    form{
+   <title>Přihlášení</title>
+   <link rel="icon" href="/favicon.ico">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta charset="UTF-8">
+   <link rel="stylesheet" href="/static/styles/navbar.css?v=27">
+   <script>
+        function showPassword(){
+            var password_field = document.getElementById("password");
+            var type = password_field.getAttribute("type");
+            if (type == "password")
+            {
+                password_field.setAttribute("type", "text");
+            }
+            else
+            {
+                password_field.setAttribute("type", "password");
+            }
+        }
+   </script>
+   <style>
+     .day{
+         display:flex;
+         flex-direction: column;
+         flex-grow: 1;
+         flex-shrink: 1;
+         flex-wrap: wrap;
+         align-items: center;
+         width: 100%;
+     }   
+     @font-face {
+         font-family: 'Aurach';
+         src: url("/static/fonts/AurachHeavy-Regular.ttf") format('truetype');
+     }   
+     @font-face {
+         font-family: 'Book-Antiqua';
+         src: url("/static/fonts/Book-Antiqua.ttf") format('truetype');
+     }
+     
+     .navbar{
+         z-index:1;
+     }   
+     .not_navbar {   
+         color: rgb(50,61,127);   
+         display:flex;
+         flex-grow:1;
+         align-items: center;
+         flex-direction: column;
+     }
+     .image{
+         display:flex;
+         flex-shrink: 1;
+         flex-grow: 1;
+     }   
+     input {
+         border-radius: 15px;
+         padding: 10px;
+         border: 2px solid #ccc;
+         width: 250px;
+     }
+     button:hover {
+         background-color: rgb(50,61,127);
+         color: white;
+     }
+     button{
+         border-radius: 12px;
+     }   
+     h1 {
+         font-family: 'Aurach', sans-serif;
+         text-decoration-line: underline;
+     }
+     p {
+         font-family: 'Book-Antiqua.ttf';
+     }   
+     form{
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         flex-direction: column;
+         flex-wrap: wrap;
+         flex-shrink: 0;
+     }   
+     .password_div
+     {
         display: flex;
         justify-content: center;
         align-items: center;
         flex-direction: row;
         flex-wrap: wrap;
         flex-shrink: 0;
-    }
-
-    @media (max-width: 600px) {
-        form > * {
-            flex-basis: 100%;
-        }
-    }
-
-  </style>
-
+     }
+     .password_div:first-child
+     {
+        display: flex;
+        justify-content: center;
+        flex-shrink: 1;
+     }
+     @media (max-width: 600px) {
+         form > * {
+             flex-basis: 100%;
+         }
+     }
+   </style>   
 </head>
 <body>
         
@@ -95,7 +113,12 @@
         <p>Použijte vaše přihlašovací údaje do systému {{ canteen_system_name }}.</p>
         <form method="POST" action="/login">
             <input type = "text" placeholder="Uživatelské jméno" name="username" id = "username">
-            <input type = "password" placeholder="Heslo" name="password" id ="password"> 
+            <div class="password_div">
+                <input type = "password" placeholder="Heslo" name="password" id ="password"> 
+                <button type="button" id = "show_button" onclick="showPassword()">&#128065;</button>
+            </div>
+            <label for="remember_me">Pamatovat si mě</label>
+            <input type="checkbox" id="remember_me" name="remember_me" value="remember_me">
             <button type="submit">Přihlášení</button>
         </form>
         {% if message %}<p style="color: red;">{{message}}</p>{% endif %}

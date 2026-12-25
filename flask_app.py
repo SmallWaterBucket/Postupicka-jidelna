@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime, timedelta, timezone
 import subprocess
 
 
@@ -29,15 +29,20 @@ from strava_cz_api import Auth, Api, Filter
 
 # better design
 # adding compat with different canteen systems
+# all foods on one line
 # -1 and [] weird inconsistencies in scrapes
 # add alergens
 # add more images and messages
+# fix the messages on mobile phones
 # Make empty search work
 # Fix logout button
 # Always show selected food
 # Partial loading on /foods
 # Move canteens to their own table
 # Make food rating be an integer
+# fix Strava :crying:
+# fix modified post requests in rating
+# add rate limiting
 
 #=========================================================
 #MAYBE:
@@ -60,7 +65,6 @@ from strava_cz_api import Auth, Api, Filter
 #- add the day of the week on the main page; done
 #- remove a href tag from food image when selecting; done
 #- change the way debug page works; done
-#- add a counter to the foods page; done
 #- redesign the login page too; done
 #add username to all pages in navbar when logged in; done
 #make logout work; done
@@ -92,7 +96,6 @@ from strava_cz_api import Auth, Api, Filter
 # NEEDS TESTING:
 
 # adding full compat for iCanteen (maybe using the library for everything?); kinda done, not really for older systems
-# Strava get ordered foods
 
 
 #==========================================================
@@ -153,7 +156,7 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SECURE=True,
     SESSION_COOKIE_SAMESITE='Lax',
-    PERMANENT_SESSION_LIFETIME=1800
+    PERMANENT_SESSION_LIFETIME=timedelta(days=365 * 10)
 )
 canteen_systems = [("iCanteen / strav.nasejidelna.cz", 2),("Strava.cz", 1),("Jidelna.cz", 0),("Kuchyňka / iKuch - DATAX", 0),("OELIX - XTG Systems", 0),("Primirest / Primiapp.cz", 0)] #0 - doesn't work, 1 - testing, 2 - mostly full support
 
@@ -165,11 +168,6 @@ cipher = Fernet(key)
 
 @app.route('/', methods =["GET", "POST"])
 def Main():
-
-    if request.method == "POST":
-        food = request.form.get("food_name")
-        return redirect(f"/search/{food}")
-
     cookie = get_canteen_id_raw()
     if not cookie:
         if request.method == "POST":
@@ -276,7 +274,8 @@ def search(food):
     mycursor = db.cursor()
     if request.method == "POST":
         food = request.form.get("food_name")
-        return redirect(f"/search/{food}")
+        if food:
+            return redirect(f"/search/{food}")
     canteen_id = get_canteen_id()
     mycursor.execute("SELECT id FROM Main where name = %s and canteen_id = %s", (food, canteen_id))
     answer = mycursor.fetchone()
@@ -298,7 +297,7 @@ def search(food):
         kredit = session.get("kredit")
         return render_template("search.html", username=username, kredit=kredit, food=food, answers=ret, logo = get_image_id(canteen_id))
     
-    return render_template("search.html", food=food, answers=ret, other_canteen_foods = other_canteen_foods, logo = get_image_id(canteen_id))
+    return render_template("search.html", food=food, answers=ret, other_canteen_foods = other_canteen_foods, logo = get_image_id(canteen_id), canteen_id = canteen_id)
 
 def get_db():
     if 'db' not in g:
@@ -316,6 +315,23 @@ def close_db(exception):
     db = g.pop('db', None)
     if db is not None:
         db.close()
+
+def get_rating(food_id):
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute(f"SELECT average FROM Main WHERE id = %s;", (food_id,))
+    rating = float(cursor.fetchone())
+
+
+def round_rating(rating):
+    if round(rating) == rating:
+        return rating
+    else:
+        return round(rating,1)
+
+
+    
 
 
 @app.route('/get_food/<food_id>', methods = ["GET", "POST"])
@@ -356,6 +372,9 @@ def get_food(food_id):
 
             cursor.execute("update Main SET average = %s where id = %s",(str(ret[0][0]),id,))
             average = str(ret[0][0])
+
+            average = round(int(average),1)
+            
             db.commit()
         
     text = ""
@@ -601,16 +620,35 @@ def login():
         if "password" in request.form:
             username = request.form.get("username")
             password = request.form.get("password")
+
+            remember_me = request.form.get("remember_me") == "remember_me"
+
             if decide_login(username, password).strip() != "1":
                 return render_template("Login.html", message="Špatné přihlašovací údaje", canteen_system_name = canteen_system_name, support = support)
 
+            session.permanent = remember_me
             session['user'] = username
             session['password'] = cipher.encrypt(password.encode())
             session['kredit'] = decide_kredit(username, password)
+
+            if not remember_me:
+                session["expires_at"] = (datetime.now(timezone.utc) + timedelta(minutes=30)).timestamp()
+
             return redirect("/")
             
     return render_template("Login.html", message="", logo = get_image_id(canteen_id), canteen_system_name = canteen_system_name, support = support)
     
+@app.before_request
+def check_session_exporation():
+    if "username" not in session:
+        return
+
+    if session.get("expires_at") is None:
+        return
+
+    if datetime.now(timezone.utc).timestamp() > session["expires_at"]:
+        session.clear()
+
 
 
 @app.route("/statement")
@@ -629,7 +667,7 @@ def order():
     date = datetime.datetime.strptime(day, "%d.%m.%Y").strftime("%Y-%m-%d")
 
     ret = decide_order(username, password, date, food).strip()
-    print(ret)
+    #print(ret)
     credit = decide_kredit(username, password)
     return {"credit": credit, "return": ret}
 
@@ -824,6 +862,11 @@ def canteens():
 
 @app.route("/canteen/<canteen_id>", methods =["GET", "POST"])
 def canteen(canteen_id):
+
+    if request.method == "POST":
+        food = request.form.get("food_name")
+        if food:
+            return redirect(f"/search/{food}")
 
     message = ""
 
@@ -1042,8 +1085,7 @@ def construct_data_for_main_page_logged_in(username, password, days):
                 user_rating = mycursor.fetchone()
                 if user_rating:
                     user_rating = float(user_rating[0])
-            mycursor.execute(f"SELECT average FROM Main WHERE id = %s;", (food_id,))
-            rating = mycursor.fetchone()
+            rating = get_rating(food_id)
             if rating:
                 rating = rating[0]
                 if rating == '-1':
