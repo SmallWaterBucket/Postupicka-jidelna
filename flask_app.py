@@ -320,11 +320,13 @@ def get_rating(food_id):
     db = get_db()
     cursor = db.cursor()
 
-    cursor.execute(f"SELECT average FROM Main WHERE id = %s;", (food_id,))
-    if not cursor.fetchone():
-        return float(-1)
-    rating = float(cursor.fetchone())
-    return rating
+    cursor.execute("SELECT average FROM Main WHERE id = %s;", (food_id,))
+    result = cursor.fetchone()
+
+    if not result or result[0] is None:
+        return -1.0
+
+    return float(result[0])
 
 def round_rating(rating):
     if round(rating) == rating:
@@ -642,7 +644,7 @@ def login():
     
 @app.before_request
 def check_session_exporation():
-    if "username" not in session:
+    if "user" not in session:
         return
 
     if session.get("expires_at") is None:
