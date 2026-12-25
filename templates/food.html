@@ -55,49 +55,50 @@
     <p>Jidlo je z: <a href = "/canteen/{{ canteen_id }}">{{ canteen_name }}</a></p>
     {% if text %}<p style="color:red">{{text}}</p>{% endif %}
 
-    <form method="POST" action="{{ url_for('get_food', food_id=food_id) }}" {% if not password %} hidden {% endif %}>
-       <div class="rating-css">
-           <div class="star-icon">
-                <input type="radio" name="rating" id="rating1" value="1">
-                <label for="rating1" class="fa fa-star"></label>
-                <input type="radio" name="rating" id="rating2" value="2">
-                <label for="rating2" class="fa fa-star"></label>
-                <input type="radio" name="rating" id="rating3" value="3">
-                <label for="rating3" class="fa fa-star"></label>
-                <input type="radio" name="rating" id="rating4" value="4">
-                <label for="rating4" class="fa fa-star"></label>
-                <input type="radio" name="rating" id="rating5" value="5">
-                <label for="rating5" class="fa fa-star"></label>
-                <input type="radio" name="rating" id="rating6" value="6">
-                <label for="rating6" class="fa fa-star"></label>
-                <input type="radio" name="rating" id="rating7" value="7">
-                <label for="rating7" class="fa fa-star"></label>
-            </div>
-        </div>
-
-        <p><button type="submit" name="submit_button" value="Rating">Submit rating</button></p>
-    
-        <p><a href="/food_edit/{{ food_id }}">Admin page</a></p>
-    <!--
-        <div class = "comments">
-            <h2>Komentáře</h2>
-            {% for comment in comments %}
-                <div class="comment">
-                    <div class="user">
-                        <p><b>{{ comment.username }}</b></p>
-                    </div>
-                    <div class="comment_text">
-                        <p>{{ comment.text }}</p>
-                    </div>
-                    <div class="comment_date">
-                        <p style="color:gray">{{ comment.date }}</p>
-                    </div>
+    {% if username %}
+        <form method="POST" action="{{ url_for('get_food', food_id=food_id) }}">
+           <div class="rating-css">
+               <div class="star-icon">
+                    <input type="radio" name="rating" id="rating1" value="1">
+                    <label for="rating1" class="fa fa-star"></label>
+                    <input type="radio" name="rating" id="rating2" value="2">
+                    <label for="rating2" class="fa fa-star"></label>
+                    <input type="radio" name="rating" id="rating3" value="3">
+                    <label for="rating3" class="fa fa-star"></label>
+                    <input type="radio" name="rating" id="rating4" value="4">
+                    <label for="rating4" class="fa fa-star"></label>
+                    <input type="radio" name="rating" id="rating5" value="5">
+                    <label for="rating5" class="fa fa-star"></label>
+                    <input type="radio" name="rating" id="rating6" value="6">
+                    <label for="rating6" class="fa fa-star"></label>
+                    <input type="radio" name="rating" id="rating7" value="7">
+                    <label for="rating7" class="fa fa-star"></label>
                 </div>
-            {% endfor %}
-        </div>
-    -->
+            </div>
+        
+            <p><button type="submit" name="submit_button" value="Rating">Submit rating</button></p>
+        
+            <p><a href="/food_edit/{{ food_id }}">Admin page</a></p>
+        <!--
+            <div class = "comments">
+                <h2>Komentáře</h2>
+                {% for comment in comments %}
+                    <div class="comment">
+                        <div class="user">
+                            <p><b>{{ comment.username }}</b></p>
+                        </div>
+                        <div class="comment_text">
+                            <p>{{ comment.text }}</p>
+                        </div>
+                        <div class="comment_date">
+                            <p style="color:gray">{{ comment.date }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        -->
     </form>
-    {% if not password %}
+    {% else %}
         <h1 style="color:red">Musíte se přihlásit, aby jste mohli hodnotit jídla.</h1>
     {% endif %}
 </div>
