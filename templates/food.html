@@ -53,9 +53,9 @@
     {% endif %}
 
     <p>Jidlo je z: <a href = "/canteen/{{ canteen_id }}">{{ canteen_name }}</a></p>
-    {% if text %}<p style="color:tomato">{{text}}</p>{% endif %}
+    {% if text %}<p style="color:red">{{text}}</p>{% endif %}
 
-    <form method="POST" action="{{ url_for('get_food', food_id=food_id) }}">
+    <form method="POST" action="{{ url_for('get_food', food_id=food_id) }}" {% if not password %} hidden {% endif %}>
        <div class="rating-css">
            <div class="star-icon">
                 <input type="radio" name="rating" id="rating1" value="1">
@@ -97,6 +97,9 @@
         </div>
     -->
     </form>
+    {% if not password %}
+        <h1 style="color:red">Musíte se přihlásit, aby jste mohli hodnotit jídla.</h1>
+    {% endif %}
 </div>
 
 </body>
