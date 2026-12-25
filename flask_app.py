@@ -377,7 +377,7 @@ def get_food(food_id):
             cursor.execute("update Main SET average = %s where id = %s",(str(ret[0][0]),id,))
             average = str(ret[0][0])
 
-            average = round(int(average),1)
+            average = round(float(average),1)
             
             db.commit()
         
